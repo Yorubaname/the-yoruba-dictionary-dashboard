@@ -1,6 +1,10 @@
 <div class="row">
     <div class="col-sm-7">
         <a class="btn btn-info btn-sm" ui-sref="auth.users.add_user">Add New User</a>
+        <span ng-show="isAdmin">
+            <button class="btn btn-warning btn-sm" id="disable-selected" ng-click="disableSelected()" ng-disabled="!selectedEmails().length">Disable selected</button>
+            <button class="btn btn-default btn-sm" id="enable-selected" ng-click="enableSelected()" ng-disabled="!selectedEmails().length">Enable selected</button>
+        </span>
     </div>
     <div class="col-md-3">
         <input ng-model="search" type="text" class="form-control input-sm" placeholder="Filter by name">
@@ -15,7 +19,7 @@
         <table class="table table-yuk2" id="users_table">
             <thead>
                 <tr>
-                    <!--th><select-all-checkbox checkboxes="usersList"></select-all-checkbox> Username</th-->
+                    <th ng-show="isAdmin" style="width:30px;"><input type="checkbox" id="select-all-users" title="Select all shown" ng-model="allChecked" ng-change="toggleAll(allChecked, filteredUsers)"></th>
                     <th ng-click="sort('email')">
                       Email Address
                       <span class="glyphicon sort-icon" ng-show="sortKey=='email'" ng-class="{'glyphicon-chevron-up':reverse,'glyphicon-chevron-down':!reverse}"></span>
@@ -32,9 +36,13 @@
                 </tr>
             </thead>
             <tbody>
-                <tr dir-paginate="user in usersList|orderBy:sortKey:reverse|filter:search|itemsPerPage:50" current-page="pagination.current" ng-class="user.isSelected ? 'bg-info' : '' ">
-                    <!--td><input type="checkbox" value="{{$index}}" ng-model="user.isSelected" name="selected_name"> {{user.username}}</td-->
-                    <td><strong>{{user.email}}</strong></td>
+                <tr dir-paginate="user in (filteredUsers = (usersList|orderBy:sortKey:reverse|filter:search))|itemsPerPage:50" current-page="pagination.current" ng-class="{'bg-info': user.isSelected, 'text-muted': user.disabled}" data-email="{{user.email}}">
+                    <td ng-show="isAdmin"><input type="checkbox" class="select-user" ng-model="user.isSelected" ng-hide="user.email == logged_in_user.email"></td>
+                    <td>
+                      <strong>{{user.email}}</strong>
+                      <span class="label label-default badge-disabled" ng-show="user.disabled" title="Disabled {{user.disabledAt | date:'medium'}}">Disabled</span>
+                      <span class="label label-success badge-recent" ng-show="!user.disabled && (user.lastActive[tenant] | isRecent:recentWindowMinutes)">Recently seen</span>
+                    </td>
                     <td>{{user.roles | commaSeparated}}</td>
                     <td class="last-active" data-tenant="YorubaWord" title="{{user.lastActive.YorubaWord | date:'medium'}}">
                       <span class="activity-dot" ng-show="user.lastActive.YorubaWord | isRecent" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#2e9e44;margin-right:4px;"></span>{{user.lastActive.YorubaWord | timeAgo}}
@@ -47,7 +55,7 @@
             </tbody>
             <tfoot>
                 <tr>
-                    <td colspan="5">
+                    <td colspan="6">
                         <dir-pagination-controls
                             max-size="12"
                             direction-links="true"
