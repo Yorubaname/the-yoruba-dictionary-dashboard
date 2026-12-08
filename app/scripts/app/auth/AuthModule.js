@@ -1,3 +1,3 @@
 'use strict';
 
-angular.module('AuthModule', ['CommonModule', 'UsersModule', 'NamesModule', 'GeolocationModule', 'ui.router', 'config']);
+angular.module('AuthModule', ['SessionModule', 'CommonModule', 'UsersModule', 'NamesModule', 'GeolocationModule', 'ui.router', 'config']);
