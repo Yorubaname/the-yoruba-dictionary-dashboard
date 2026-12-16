@@ -340,6 +340,28 @@ angular
               });
           };
 
+          // Swaps the item at `index` with its neighbour: step -1 moves it up, +1 down. Out of range does nothing.
+          var move = function (list, index, step) {
+            var target = index + step;
+            if (!Array.isArray(list) || index < 0 || index >= list.length || target < 0 || target >= list.length) {
+              return;
+            }
+            var item = list[index];
+            list[index] = list[target];
+            list[target] = item;
+          };
+
+          scope.move_definition = function (index, step) {
+            if (!ensureDefinitionsArray()) {
+              return;
+            }
+            move(scope.word.definitions, index, step);
+          };
+
+          scope.move_example = function (definition, index, step) {
+            move(definition.examples, index, step);
+          };
+
           scope.add_example = function (definition) {
             definition.examples = definition.examples || [];
             return definition.examples.push({
