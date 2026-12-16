@@ -22,6 +22,15 @@ module.exports = function (grunt) {
     dist: "dist"
   };
 
+  // Shared by htmlmin (index.html) and ngtemplates (tmpls/, bundled into scripts.js).
+  var htmlminOptions = {
+    collapseWhitespace: true,
+    conservativeCollapse: true,
+    collapseBooleanAttributes: true,
+    removeCommentsFromCDATA: true,
+    removeOptionalTags: true
+  };
+
   // Define the configuration for all the tasks
   grunt.initConfig({
     surge: {
@@ -284,21 +293,31 @@ module.exports = function (grunt) {
 
     htmlmin: {
       dist: {
-        options: {
-          collapseWhitespace: true,
-          conservativeCollapse: true,
-          collapseBooleanAttributes: true,
-          removeCommentsFromCDATA: true,
-          removeOptionalTags: true
-        },
+        options: htmlminOptions,
         files: [
           {
             expand: true,
             cwd: "<%= yeoman.dist %>",
-            src: ["*.html", "views/{,*/}*.html", "tmpls/**.html"],
+            src: ["*.html", "views/{,*/}*.html"],
             dest: "<%= yeoman.dist %>"
           }
         ]
+      }
+    },
+
+    // Compiles tmpls/ into Angular's $templateCache and appends it to the scripts.js usemin block,
+    // so templates are fingerprinted with the code that uses them (YDICT-84). Cache keys match the
+    // templateUrl / ng-include paths, so the app never fetches tmpls/*.html in a dist build.
+    ngtemplates: {
+      dist: {
+        cwd: "<%= yeoman.app %>",
+        src: "tmpls/**/*.html",
+        dest: ".tmp/templateCache.js",
+        options: {
+          module: "dashboardappApp",
+          usemin: "scripts/scripts.js",
+          htmlmin: htmlminOptions
+        }
       }
     },
 
@@ -338,7 +357,6 @@ module.exports = function (grunt) {
               ".htaccess",
               "*.html",
               "views/{,*/}*.html",
-              "tmpls/**",
               "images/{,*/}*.{webp}",
               "styles/fonts/{,*/}*.*"
             ]
@@ -474,6 +492,7 @@ module.exports = function (grunt) {
     "ngconstant:production",
     //'wiredep', // TODO investigate as this injects jquery. Should not be needed
     "useminPrepare",
+    "ngtemplates",
     "concurrent:dist",
     "autoprefixer",
     "concat",
@@ -494,6 +513,7 @@ module.exports = function (grunt) {
     "ngconstant:staging",
     //'wiredep', // TODO investigate as this injects jquery. Should not be needed
     "useminPrepare",
+    "ngtemplates",
     "concurrent:dist",
     "autoprefixer",
     "concat",
