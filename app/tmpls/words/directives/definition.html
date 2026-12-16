@@ -1,9 +1,9 @@
 <div class="panel panel-default" ng-repeat="definition in word.definitions track by $index">
     <div class="panel-heading">
         <button type="button" class="btn btn-xs btn-default" ng-click="move_definition($index, -1)" ng-disabled="$first"
-            title="Move definition up"><i class="fa fa-arrow-up"></i></button>
+            title="Move definition up"><span class="glyphicon glyphicon-arrow-up" aria-hidden="true"></span></button>
         <button type="button" class="btn btn-xs btn-default" ng-click="move_definition($index, 1)" ng-disabled="$last"
-            title="Move definition down"><i class="fa fa-arrow-down"></i></button>
+            title="Move definition down"><span class="glyphicon glyphicon-arrow-down" aria-hidden="true"></span></button>
         <a class="btn btn-xs btn-danger remove" ng-click="remove_definition($index)" title="Remove definition">
             <i class="fa fa-times text-right"></i>
         </a>
@@ -92,9 +92,9 @@
             </div>
             <div class="col-sm-12 text-right">
                 <button type="button" class="btn btn-xs btn-default" ng-click="move_example(definition, $index, -1)"
-                    ng-disabled="$first" title="Move example up"><i class="fa fa-arrow-up"></i></button>
+                    ng-disabled="$first" title="Move example up"><span class="glyphicon glyphicon-arrow-up" aria-hidden="true"></span></button>
                 <button type="button" class="btn btn-xs btn-default" ng-click="move_example(definition, $index, 1)"
-                    ng-disabled="$last" title="Move example down"><i class="fa fa-arrow-down"></i></button>
+                    ng-disabled="$last" title="Move example down"><span class="glyphicon glyphicon-arrow-down" aria-hidden="true"></span></button>
                 <a class="btn btn-xs btn-danger remove" ng-click="remove_example(definition, $index)" title="Remove example">
                     <i class="fa fa-times"></i>
                 </a>
