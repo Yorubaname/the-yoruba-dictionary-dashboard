@@ -113,3 +113,27 @@ angular.module('NamesModule').run([
     };
   }
 ]);
+
+/* The banner wraps on narrow screens, so the header and menus are offset by its measured height (--media-banner-h). */
+angular.module('NamesModule').directive('mediaBannerHeight', [
+  '$window',
+  '$timeout',
+  function ($window, $timeout) {
+    return {
+      restrict: 'A',
+      link: function (scope, element) {
+        var root = $window.document.documentElement;
+        var measure = function () {
+          root.style.setProperty('--media-banner-h', element[0].offsetHeight + 'px');
+        };
+        measure();
+        $timeout(measure, 0, false);
+        angular.element($window).on('resize', measure);
+        scope.$on('$destroy', function () {
+          angular.element($window).off('resize', measure);
+          root.style.setProperty('--media-banner-h', '0px');
+        });
+      }
+    };
+  }
+]);

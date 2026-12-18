@@ -160,7 +160,7 @@ span.help-block {
   border: 0;
 }
 .media-preview-frame.shape-Portrait {
-  max-width: 325px;
+  max-width: 360px;
   height: 580px;
 }
 .media-preview-image {
@@ -178,17 +178,14 @@ span.help-block {
   top: 0;
   left: 0;
   right: 0;
-  height: 40px;
-  line-height: 40px;
+  min-height: 40px;
+  line-height: 20px;
   z-index: 1030;
-  padding: 0 48px 0 16px;
+  padding: 10px 48px 10px 16px;
   background: #ff4081;
   color: #fff;
   text-align: center;
   font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .media-announcement .media-announcement-link {
   color: #fff;
@@ -209,12 +206,12 @@ span.help-block {
   cursor: pointer;
 }
 body.media_banner_on {
-  margin-top: 40px;
+  margin-top: var(--media-banner-h, 40px);
 }
 body.media_banner_on #main_header {
-  top: 40px;
+  top: var(--media-banner-h, 40px);
 }
 body.media_banner_on.side_menu_active #main_menu,
 body.media_banner_on.top_menu_active #main_menu {
-  top: 88px;
+  top: calc(var(--media-banner-h, 40px) + 48px);
 }
