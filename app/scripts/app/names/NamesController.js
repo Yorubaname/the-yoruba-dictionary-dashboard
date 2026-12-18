@@ -123,8 +123,10 @@ angular
     "NamesEtymologyWorkflow",
     "toastr",
     "$timeout",
-    function ($rootScope, $scope, namesService, etymologyService, namesEtymologyWorkflow, toastr, $timeout) {
+    "MediaLinksHelper",
+    function ($rootScope, $scope, namesService, etymologyService, namesEtymologyWorkflow, toastr, $timeout, mediaLinksHelper) {
       $scope.new = true;
+      $scope.showMediaNewBadge = mediaLinksHelper.showNewBadge();
       $scope.word = {};
 
       var duplicateLookupTimeout = null;
@@ -218,8 +220,10 @@ angular
     "NamesEtymologyWorkflow",
     "toastr",
     "$window",
-    function ($scope, $stateParams, $state, namesService, etymologyService, namesEtymologyWorkflow, toastr, $window) {
+    "MediaLinksHelper",
+    function ($scope, $stateParams, $state, namesService, etymologyService, namesEtymologyWorkflow, toastr, $window, mediaLinksHelper) {
       var originalName = null;
+      $scope.showMediaNewBadge = mediaLinksHelper.showNewBadge();
       namesService.prevAndNextNames($stateParams.entry, function (prev, next) {
         $scope.prev = prev;
         $scope.next = next;
