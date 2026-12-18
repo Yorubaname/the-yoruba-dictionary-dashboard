@@ -117,3 +117,104 @@ form .example .remove {
 span.help-block {
   margin-bottom: 10px;
 }
+
+/* YDICT-77: Multimedia tab */
+.media-new-badge {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  background: #ff4081;
+  color: #fff;
+  font-weight: 700;
+  font-size: 10px;
+  vertical-align: middle;
+  animation: media-new-pulse 2s ease-in-out infinite;
+}
+@keyframes media-new-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .media-new-badge { animation: none; }
+}
+.multimedia-links .media-row {
+  margin-bottom: 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eee;
+}
+.multimedia-links .media-actions .btn {
+  display: block;
+  margin-bottom: 4px;
+}
+.multimedia-links .media-error {
+  margin-top: 4px;
+}
+.media-preview {
+  margin-top: 10px;
+}
+.media-preview-frame {
+  width: 100%;
+  max-width: 560px;
+  height: 315px;
+  border: 0;
+}
+.media-preview-frame.shape-Portrait {
+  max-width: 325px;
+  height: 580px;
+}
+.media-preview-image {
+  max-width: 100%;
+  max-height: 320px;
+}
+.media-preview-video {
+  max-width: 100%;
+  max-height: 320px;
+}
+
+/* YDICT-77: announcement banner. Sits above the fixed header and pushes the header and menus down while shown. */
+.media-announcement {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  line-height: 40px;
+  z-index: 1030;
+  padding: 0 48px 0 16px;
+  background: #ff4081;
+  color: #fff;
+  text-align: center;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.media-announcement .media-announcement-link {
+  color: #fff;
+  text-decoration: underline;
+  margin-left: 8px;
+}
+.media-announcement .media-announcement-close {
+  position: absolute;
+  right: 8px;
+  top: 0;
+  height: 40px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 22px;
+  line-height: 40px;
+  cursor: pointer;
+}
+body.media_banner_on {
+  margin-top: 40px;
+}
+body.media_banner_on #main_header {
+  top: 40px;
+}
+body.media_banner_on.side_menu_active #main_menu,
+body.media_banner_on.top_menu_active #main_menu {
+  top: 88px;
+}

@@ -248,6 +248,9 @@ angular.module("NamesModule").service("NamesService", [
     this.getRecentlyIndexedNames = function (fn) {
       return api.get("/v1/words/search/activity?q=index").success(fn);
     };
+    this.inspectMediaLink = function (link, type) {
+      return api.postJson("/v1/words/media/inspect", { link: link, type: type || null });
+    };
     this.addNameToIndex = function (name) {
       return api.postJson("/v1/words/search/indexes/" + name);
     };
