@@ -467,7 +467,7 @@ angular
                     return;
                   }
                   item.$$pending = false;
-                  item.$$inspection = { error: "Could not check this link right now. Try again." };
+                  item.$$inspection = { error: "Could not check this link right now.", retry: true };
                 }
               );
           };
@@ -487,6 +487,10 @@ angular
               inspect(item);
             }, 400);
             timers.push(item.$$timer);
+          };
+
+          scope.retry_media = function (item) {
+            inspect(item);
           };
 
           scope.on_source_change = function (item) {

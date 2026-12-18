@@ -10,7 +10,8 @@
             <label class="required">LINK</label>
             <textarea cols="10" rows="2" class="form-control media-link-input" ng-model="link.link"
                 ng-change="on_link_change(link)" required></textarea>
-            <p class="text-danger media-error" ng-if="link.$$inspection.error">{{link.$$inspection.error}}</p>
+            <p class="text-danger media-error" ng-if="link.$$inspection.error">{{link.$$inspection.error}}
+                <a href="" class="media-retry" ng-if="link.$$inspection.retry" ng-click="retry_media(link)">Check again</a></p>
         </div>
         <div class="col-sm-3">
             <label>CAPTION</label>
@@ -39,8 +40,8 @@
                 ng-class="'shape-' + link.$$inspection.render.shape" allowfullscreen loading="lazy"
                 referrerpolicy="strict-origin-when-cross-origin"></iframe>
             <img ng-switch-when="Image" ng-src="{{link.$$inspection.render.url}}" class="media-preview-image" alt="Preview of the image link">
-            <audio ng-switch-when="Audio" controls preload="none" ng-src="{{link.$$inspection.render.url}}"></audio>
-            <video ng-switch-when="Video" controls preload="none" ng-src="{{link.$$inspection.render.url}}" class="media-preview-video"></video>
+            <audio ng-switch-when="Audio" controls preload="none" ng-src="{{trustUrl(link.$$inspection.render.url)}}"></audio>
+            <video ng-switch-when="Video" controls preload="none" ng-src="{{trustUrl(link.$$inspection.render.url)}}" class="media-preview-video"></video>
             <div class="checkbox" ng-if="needsConfirmation(link)">
                 <label>
                     <input type="checkbox" ng-model="link.$$confirmed"> The preview shows the right media
