@@ -33,7 +33,7 @@
                 title="Remove link"><span class="glyphicon glyphicon-remove text-danger" aria-hidden="true"></span></button>
         </div>
 
-        <div class="col-sm-11 col-sm-offset-1 media-preview" ng-if="!link.$$inspection.error && link.$$inspection.render && link.$$inspection.render.kind !== 'Link'"
+        <div class="col-sm-11 col-sm-offset-1 media-preview" ng-if="!link.$$pending && !link.$$inspection.error && link.$$inspection.render && link.$$inspection.render.kind !== 'Link'"
             ng-switch="link.$$inspection.render.kind">
             <iframe ng-switch-when="Iframe" ng-src="{{trustUrl(link.$$inspection.render.url)}}" class="media-preview-frame"
                 ng-class="'shape-' + link.$$inspection.render.shape" allowfullscreen loading="lazy"

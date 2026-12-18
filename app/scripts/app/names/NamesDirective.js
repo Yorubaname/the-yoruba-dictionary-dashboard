@@ -450,6 +450,7 @@ angular
                   }
                   var result = response.data || response;
                   item.$$pending = false;
+                  item.$$confirmed = false;
                   item.$$inspection = result;
                   if (result.sourceLocked) {
                     item.type = result.detectedSource;
@@ -474,6 +475,8 @@ angular
           // Debounced re-inspection while typing.
           var timers = [];
           scope.on_link_change = function (item) {
+            // Answers to earlier keystrokes must not land while the new text waits to be checked.
+            item.$$seq = (item.$$seq || 0) + 1;
             item.$$confirmed = false;
             item.$$pending = !!(item.link || "").trim();
             if (item.$$timer) {
