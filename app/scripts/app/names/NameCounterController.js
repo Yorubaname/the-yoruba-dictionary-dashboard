@@ -41,7 +41,7 @@ angular.module("NamesModule").controller("NameCounterController", [
           });
         theAnimation.start();
       });
-      $scope.count_unpublished_names = resp.totalNewWords;
+      $scope.count_unpublished_names = resp.totalNewWords + (resp.totalUnpublishedWords || 0);
       $(".countUpMe .unpublished_names").each(function() {
         var target = this,
           endVal = $scope.count_unpublished_names,
