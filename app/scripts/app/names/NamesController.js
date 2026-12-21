@@ -123,8 +123,10 @@ angular
     "NamesEtymologyWorkflow",
     "toastr",
     "$timeout",
-    function ($rootScope, $scope, namesService, etymologyService, namesEtymologyWorkflow, toastr, $timeout) {
+    "MediaLinksHelper",
+    function ($rootScope, $scope, namesService, etymologyService, namesEtymologyWorkflow, toastr, $timeout, mediaLinksHelper) {
       $scope.new = true;
+      $scope.showMediaNewBadge = mediaLinksHelper.showNewBadge();
       $scope.word = {};
 
       var duplicateLookupTimeout = null;
@@ -218,8 +220,11 @@ angular
     "NamesEtymologyWorkflow",
     "toastr",
     "$window",
-    function ($scope, $stateParams, $state, namesService, etymologyService, namesEtymologyWorkflow, toastr, $window) {
+    "MediaLinksHelper",
+    "$modal",
+    function ($scope, $stateParams, $state, namesService, etymologyService, namesEtymologyWorkflow, toastr, $window, mediaLinksHelper, $modal) {
       var originalName = null;
+      $scope.showMediaNewBadge = mediaLinksHelper.showNewBadge();
       namesService.prevAndNextNames($stateParams.entry, function (prev, next) {
         $scope.prev = prev;
         $scope.next = next;
@@ -229,7 +234,8 @@ angular
         $scope.statusClass = resp.state === 'PUBLISHED' ? 'label-success' :
           resp.state === 'NEW' ? 'label-warning' :
           resp.state === 'MODIFIED' ? 'label-info' :
-          resp.state === 'UNPUBLISHED' ? 'label-danger' : 'label-default';
+          resp.state === 'UNPUBLISHED' ? 'label-danger' :
+          resp.state === 'DELETED' ? 'label-inverse' : 'label-default';
         originalName = resp.key;
         
         // A word must have at least one definition
@@ -323,6 +329,70 @@ angular
             return $window.history.back();
           });
         }
+      };
+
+      // Takes a published word off the website and back to the Unpublished Words list.
+      $scope.unpublish = function () {
+        if (!$window.confirm("Unpublish " + originalName + "? It will be taken off the website.")) return;
+        return namesService
+          .removeNameFromIndex(originalName)
+          .success(function () {
+            $scope.word.state = "UNPUBLISHED";
+            $scope.statusClass = "label-danger";
+            toastr.info(originalName + " has been unpublished");
+          })
+          .error(function () {
+            toastr.error(originalName + " could not be unpublished. Please try again.");
+          });
+      };
+
+      // Asks why, then renames the word to "<word>-Deleted" and hides it from everyone but admins.
+      $scope.softDelete = function () {
+        return $modal
+          .open({
+            templateUrl: "tmpls/words/partials/softDeleteModal.html",
+            controller: "namesSoftDeleteModalCtrl",
+            resolve: { word: function () { return originalName; } }
+          })
+          .result.then(function () {
+            toastr.success(originalName + " has been removed and sent to an admin for review.");
+            return $window.history.back();
+          });
+      };
+    }
+  ])
+  .controller("namesSoftDeleteModalCtrl", [
+    "$scope",
+    "$modalInstance",
+    "NamesService",
+    "toastr",
+    "word",
+    function ($scope, $modalInstance, namesService, toastr, word) {
+      $scope.word = word;
+      $scope.form = { comment: "" };
+      $scope.saving = false;
+
+      $scope.hasComment = function () {
+        return !!($scope.form.comment || "").trim();
+      };
+
+      $scope.softDelete = function () {
+        if (!$scope.hasComment()) return;
+        $scope.saving = true;
+        return namesService
+          .softDeleteName(word, $scope.form.comment.trim())
+          .then(function (newTitle) {
+            $modalInstance.close(newTitle);
+          })
+          .catch(function (error) {
+            $scope.saving = false;
+            var message = error && error.data && (error.data.message || error.data.title);
+            toastr.error(message || word + " could not be soft-deleted. Please try again.");
+          });
+      };
+
+      $scope.cancel = function () {
+        $modalInstance.dismiss("cancel");
       };
     }
   ])
@@ -671,5 +741,57 @@ angular
           });
       };
       $scope.fetch();
+    }
+  ])
+  // Admins review soft-deleted words: dismiss them (they stay deleted) or delete them permanently.
+  .controller("namesSoftDeletedCtrl", [
+    "$scope",
+    "NamesService",
+    "toastr",
+    "$window",
+    function ($scope, namesService, toastr, $window) {
+      $scope.words = [];
+      $scope.totalCount = 0;
+      $scope.showDismissed = false;
+      $scope.pagination = { current: 1, itemsPerPage: 50 };
+
+      $scope.fetch = function (page) {
+        page = page || 1;
+        return namesService
+          .getSoftDeletedNames($scope.showDismissed, page, $scope.pagination.itemsPerPage)
+          .then(function (data) {
+            $scope.words = data.words || [];
+            $scope.totalCount = data.totalCount || 0;
+            $scope.pagination.current = page;
+          })
+          .catch(function () {
+            toastr.error("Could not load soft-deleted words. Please try again.");
+          });
+      };
+
+      $scope.toggleDismissed = function () {
+        return $scope.fetch(1);
+      };
+
+      $scope.dismiss = function (entry) {
+        return namesService
+          .dismissSoftDeletedName(entry.word)
+          .success(function () {
+            toastr.success(entry.word + " dismissed. It stays deleted.");
+            return $scope.fetch($scope.pagination.current);
+          })
+          .error(function () {
+            toastr.error(entry.word + " could not be dismissed. Please try again.");
+          });
+      };
+
+      $scope.deletePermanently = function (entry) {
+        if (!$window.confirm("Permanently delete " + entry.word + "? This cannot be undone.")) return;
+        return namesService.deleteName(entry, function () {
+          return $scope.fetch($scope.pagination.current);
+        });
+      };
+
+      $scope.fetch(1);
     }
   ]);

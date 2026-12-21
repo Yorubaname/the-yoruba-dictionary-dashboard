@@ -121,7 +121,8 @@
           </div>
         </div>
       </tab>
-      <tab heading="Multimedia">
+      <tab>
+        <tab-heading>Multimedia <span class="label media-new-badge" ng-if="showMediaNewBadge">NEW</span></tab-heading>
         <div class="row clearfix" style="margin-top:10px;">
           <div class="col-sm-12">
             <div class="form-group form-float">
@@ -165,8 +166,18 @@
         Publish
       </button>
 
+      <button type="button" class="btn btn-lg btn-warning" ng-click="unpublish()"
+        ng-show="(isAdmin || isLexicographer) && !new && word.state == 'PUBLISHED'">
+        Unpublish
+      </button>
+
       <a ng-click="delete()" class="btn btn-link btn-md text-muted pull-right" ng-hide="new || !isAdmin">Delete {{
         word.word }}</a>
+
+      <button type="button" class="btn btn-md btn-danger pull-right" ng-click="softDelete()"
+        ng-show="(isAdmin || isLexicographer) && !new && word.state != 'DELETED' && word.state != 'SUGGESTED'">
+        Soft Delete
+      </button>
     </div>
   </div>
 </form>

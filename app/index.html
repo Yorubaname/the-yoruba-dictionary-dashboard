@@ -146,6 +146,7 @@
 
   <!-- Names Module -->
   <script src="scripts/app/names/NamesModule.js"></script>
+  <script src="scripts/app/names/MediaLinksHelper.js"></script>
   <script src="scripts/app/names/NamesService.js"></script>
   <script src="scripts/app/names/EtymologyService.js"></script>
   <script src="scripts/app/names/NamesEtymologyWorkflowService.js"></script>
@@ -167,8 +168,15 @@
         'error_page': $state.includes('error.404'),
         'fixed_layout': fixedLayout && !$state.includes('error.404') && !$state.is('login'),
         'hide_breadcrumbs': hideBreadcrumbs && !$state.includes('error.404'),
-        'top_menu_active': topMenuAct && !$state.includes('error.404')
+        'top_menu_active': topMenuAct && !$state.includes('error.404'),
+        'media_banner_on': mediaBannerVisible()
     }">
+
+  <div id="media-announcement" class="media-announcement" media-banner-height ng-if="mediaBannerVisible()" role="status">
+    <span class="media-announcement-text">New: words can now show videos, pictures and audio from YouTube, TikTok, Instagram, Facebook and X (Twitter).</span>
+    <a class="media-announcement-link" ng-href="{{mediaGuideUrl}}" target="_blank" rel="noopener">See how it works &rarr;</a>
+    <button type="button" class="media-announcement-close" aria-label="Dismiss" ng-click="dismissMediaBanner()">&times;</button>
+  </div>
 
   <div ui-view autoscroll="false" class="mainView-animate"></div>
 

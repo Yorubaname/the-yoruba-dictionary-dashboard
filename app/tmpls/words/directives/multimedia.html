@@ -1,34 +1,55 @@
-<div class="col-xs-12">
-    <div ng-show="!!word.mediaLinks.length">
-        <div class="col-sm-5">
-            <label for="media-link" class="required">LINK</label>
+<div class="col-xs-12 multimedia-links">
+    <div class="row media-row" ng-repeat="link in word.mediaLinks track by $index">
+        <div class="col-sm-1 media-actions">
+            <button type="button" class="btn btn-xs btn-default" ng-click="move_media($index, -1)" ng-disabled="$first"
+                title="Move link up"><span class="glyphicon glyphicon-arrow-up" aria-hidden="true"></span></button>
+            <button type="button" class="btn btn-xs btn-default" ng-click="move_media($index, 1)" ng-disabled="$last"
+                title="Move link down"><span class="glyphicon glyphicon-arrow-down" aria-hidden="true"></span></button>
         </div>
-        <div class="col-sm-4">
-            <label for="caption">CAPTION</label>
+        <div class="col-sm-5">
+            <label class="required">LINK</label>
+            <textarea cols="10" rows="2" class="form-control media-link-input" ng-model="link.link"
+                ng-change="on_link_change(link)" required></textarea>
+            <p class="text-danger media-error" ng-if="link.$$inspection.error">{{link.$$inspection.error}}
+                <a href="" class="media-retry" ng-if="link.$$inspection.retry" ng-click="retry_media(link)">Check again</a></p>
+        </div>
+        <div class="col-sm-3">
+            <label>CAPTION</label>
+            <textarea cols="10" rows="2" class="form-control media-caption-input" ng-model="link.caption"></textarea>
+            <small class="text-muted help-block">Optional: shown when someone hovers over the media</small>
         </div>
         <div class="col-sm-2">
-            <label for="type" class="required">TYPE</label>
-        </div>
-    </div>
-
-    <div class="row" ng-repeat="link in word.mediaLinks track by $index">
-        <div class="col-sm-5">
-            <textarea id="media-link" cols="10" rows="2" class="form-control" ng-model="link.link" required></textarea>
-        </div>
-        <div class="col-sm-4">
-            <textarea id="caption" cols="10" rows="2" class="form-control" ng-model="link.caption" required></textarea>
-        </div>
-        <div class="col-sm-2">
-            <select ng-model="link.type" id="type" class="form-control" required>
-                <option value="" selected="selected" disabled="disabled">-Type-</option>
-                <option value="AUDIO">AUDIO</option>
-                <option value="VIDEO">VIDEO</option>
+            <label class="required">SOURCE</label>
+            <div ng-if="link.$$inspection.sourceLocked" class="media-source-locked">
+                <strong>{{sourceName(link.type)}}</strong>
+                <small class="text-muted help-block">Detected from the link</small>
+            </div>
+            <select ng-if="link.$$inspection && !link.$$inspection.sourceLocked" class="form-control media-source-select"
+                ng-model="link.type" ng-change="on_source_change(link)" required
+                ng-options="source.value as source.name for source in sources">
+                <option value="" disabled="disabled">-Choose source-</option>
             </select>
         </div>
         <div class="col-sm-1">
-            <a class="btn btn-xs btn-danger remove" ng-click="remove_media($index)">
-                <i class="fa fa-times"></i>
-            </a>
+            <button type="button" class="btn btn-xs btn-default pull-right remove" ng-click="remove_media($index)"
+                title="Remove link"><span class="glyphicon glyphicon-remove text-danger" aria-hidden="true"></span></button>
+        </div>
+
+        <div class="col-sm-11 col-sm-offset-1 media-preview" ng-if="!link.$$pending && !link.$$inspection.error && link.$$inspection.render && link.$$inspection.render.kind !== 'Link'"
+            ng-switch="link.$$inspection.render.kind">
+            <iframe ng-switch-when="Iframe" ng-src="{{trustUrl(link.$$inspection.render.url)}}" class="media-preview-frame"
+                ng-class="'shape-' + link.$$inspection.render.shape" allowfullscreen loading="lazy"
+                referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            <img ng-switch-when="Image" ng-src="{{link.$$inspection.render.url}}" class="media-preview-image" alt="Preview of the image link">
+            <audio ng-switch-when="Audio" controls preload="none" ng-src="{{trustUrl(link.$$inspection.render.url)}}"></audio>
+            <video ng-switch-when="Video" controls preload="none" ng-src="{{trustUrl(link.$$inspection.render.url)}}" class="media-preview-video"></video>
+            <div class="media-thumbnail-status" ng-if="link.$$inspection.thumbnail === 'found'">
+                <img ng-src="{{thumbnailUrl(link)}}" class="media-thumbnail" alt="Thumbnail for this link">
+                <small class="text-muted">Thumbnail shown on the entry page</small>
+            </div>
+            <p class="text-muted media-thumbnail-missing" ng-if="link.$$inspection.thumbnail === 'notFound'">
+                No thumbnail found: the entry page will show a placeholder for {{sourceName(link.type)}} instead. You can still save this link.
+            </p>
         </div>
     </div>
 </div>

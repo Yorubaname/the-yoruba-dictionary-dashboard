@@ -211,6 +211,14 @@ angular.module("NamesModule").service("NamesService", [
           return fn(resp);
         });
     };
+    // The states a word list shows. Unpublished Words holds words never published (NEW) and words taken
+    // off the website (UNPUBLISHED); arrays go out as repeated state= parameters.
+    var statesFor = function (status) {
+      if (status === "published") return "PUBLISHED";
+      if (status === "unpublished") return ["NEW", "UNPUBLISHED"];
+      if (status === "modified") return "MODIFIED";
+      return undefined;
+    };
     this.getNames = function (filter) {
       filter = !isEmptyObj(filter) ? filter : {};
       filter.page = filter.page || 1;
@@ -218,9 +226,8 @@ angular.module("NamesModule").service("NamesService", [
       filter.orderBy = filter.orderBy || "updatedAt";
       if (filter.status === "suggested")
         return api.get("/v1/words/suggestions", { page: filter.page, count: filter.count });
-      else if (filter.status === "published") filter.state = "PUBLISHED";
-      else if (filter.status === "unpublished") filter.state = "NEW";
-      else if (filter.status === "modified") filter.state = "MODIFIED";
+      var states = statesFor(filter.status);
+      if (states) filter.state = states;
       return api.get("/v1/words", filter);
     };
     this.countNames = function (status, fn) {
@@ -230,23 +237,48 @@ angular.module("NamesModule").service("NamesService", [
       return api.get(endpoint, { count: true }).success(function (resp) {
         if (status === "modified") return fn(resp.totalModifiedNames);
         else if (status === "published") return fn(resp.totalPublishedNames);
-        else if (status === "unpublished") return fn(resp.totalNewNames);
+        else if (status === "unpublished") return fn(resp.totalNewWords + (resp.totalUnpublishedWords || 0));
         else if (status === "suggested") return fn(resp.totalSuggestedWords);
         else if (status === "all") return fn(resp.totalNames);
         else return fn(resp);
       });
     };
     this.countFilteredNames = function (filter, fn) {
-      if (filter.status === "published") filter.state = "PUBLISHED";
-      else if (filter.status === "unpublished") filter.state = "NEW";
-      else if (filter.status === "modified") filter.state = "MODIFIED";
+      var states = statesFor(filter.status);
+      if (states) filter.state = states;
       delete filter.status;
       return api.get("/v1/words/count", filter).success(function (response) {
         return fn(response.totalCount);
       });
     };
+    /**
+     * Soft-deletes a word (pro-lexicographers and admins): renames it to "<word>-Deleted" and hides it
+     * from everyone but admins. Resolves with the new title.
+     */
+    this.softDeleteName = function (word, comment) {
+      return api
+        .postJson("/v1/words/" + encodeURIComponent(word) + "/soft-delete", { comment: comment })
+        .then(function (resp) {
+          return resp.data.title;
+        });
+    };
+    /** Soft-deleted words for admins to review: { words, totalCount }. */
+    this.getSoftDeletedNames = function (dismissed, page, count) {
+      return api
+        .get("/v1/words/soft-deleted", { dismissed: !!dismissed, page: page || 1, count: count || 50 })
+        .then(function (resp) {
+          return resp.data;
+        });
+    };
+    /** Takes a soft-deleted word off the review list; it stays deleted. */
+    this.dismissSoftDeletedName = function (word) {
+      return api.postJson("/v1/words/" + encodeURIComponent(word) + "/dismiss");
+    };
     this.getRecentlyIndexedNames = function (fn) {
       return api.get("/v1/words/search/activity?q=index").success(fn);
+    };
+    this.inspectMediaLink = function (link, type) {
+      return api.postJson("/v1/words/media/inspect", { link: link, type: type || null });
     };
     this.addNameToIndex = function (name) {
       return api.postJson("/v1/words/search/indexes/" + name);

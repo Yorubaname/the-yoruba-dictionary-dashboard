@@ -399,7 +399,12 @@ angular
   ])
   .directive("multimedia", [
     "$stateParams",
-    function ($stateParams) {
+    "$timeout",
+    "$sce",
+    "NamesService",
+    "MediaLinksHelper",
+    "ENV",
+    function ($stateParams, $timeout, $sce, namesService, helper, ENV) {
       return {
         replace: true,
         restrict: "E",
@@ -408,6 +413,97 @@ angular
           if (!$stateParams.entry) {
             scope.word.mediaLinks = [];
           }
+
+          scope.sources = helper.CHOOSABLE_SOURCES.map(function (value) {
+            return { value: value, name: helper.DISPLAY_NAMES[value] };
+          });
+          scope.sourceName = function (type) {
+            return helper.DISPLAY_NAMES[type] || type;
+          };
+          scope.trustUrl = function (url) {
+            return $sce.trustAsResourceUrl(url);
+          };
+          // YDICT-114: the API stores the thumbnail the entry page shows when it inspects the link.
+          scope.thumbnailUrl = function (link) {
+            var id = link && link.$$inspection && link.$$inspection.thumbnailId;
+            return id ? ENV.baseUrl + "/v1/words/media/thumbnails/" + id : null;
+          };
+
+          var isChoosable = function (type) {
+            return helper.CHOOSABLE_SOURCES.indexOf(type) !== -1;
+          };
+
+          // Asks the API what the link is, then applies the answer to the row.
+          // Platform links lock the source. Otherwise the lexicographer picks one, pre-selected from the link when it is a clear case.
+          var inspect = function (item) {
+            var link = (item.link || "").trim();
+            item.$$seq = (item.$$seq || 0) + 1;
+            var seq = item.$$seq;
+            if (!link) {
+              item.$$inspection = null;
+              item.$$pending = false;
+              return;
+            }
+            item.$$pending = true;
+            namesService
+              .inspectMediaLink(link, isChoosable(item.type) ? item.type : null)
+              .then(
+                function (response) {
+                  if (seq !== item.$$seq) {
+                    return;
+                  }
+                  var result = response.data || response;
+                  item.$$pending = false;
+                  item.$$inspection = result;
+                  if (result.sourceLocked) {
+                    item.type = result.detectedSource;
+                  } else if (!isChoosable(item.type)) {
+                    item.type = result.suggestedSource || "";
+                    if (item.type) {
+                      // Ask again with the pre-selected source so the preview matches it.
+                      inspect(item);
+                    }
+                  }
+                },
+                function () {
+                  if (seq !== item.$$seq) {
+                    return;
+                  }
+                  item.$$pending = false;
+                  item.$$inspection = { error: "Could not check this link right now.", retry: true };
+                }
+              );
+          };
+
+          // Debounced re-inspection while typing.
+          var timers = [];
+          scope.on_link_change = function (item) {
+            // Answers to earlier keystrokes must not land while the new text waits to be checked.
+            item.$$seq = (item.$$seq || 0) + 1;
+            item.$$pending = !!(item.link || "").trim();
+            if (item.$$timer) {
+              $timeout.cancel(item.$$timer);
+            }
+            item.$$timer = $timeout(function () {
+              item.$$timer = null;
+              inspect(item);
+            }, 400);
+            timers.push(item.$$timer);
+          };
+
+          scope.retry_media = function (item) {
+            inspect(item);
+          };
+
+          scope.on_source_change = function (item) {
+            inspect(item);
+          };
+
+          scope.$on("$destroy", function () {
+            timers.forEach(function (timer) {
+              $timeout.cancel(timer);
+            });
+          });
 
           scope.add_media = function () {
             return scope.word.mediaLinks.push({
@@ -421,12 +517,50 @@ angular
             scope.word.mediaLinks.splice(index, 1);
           };
 
+          scope.move_media = function (index, step) {
+            helper.move(scope.word.mediaLinks, index, step);
+          };
+
+          // Check each saved link again so legacy sources are fixed up.
+          var stopLoadWatch = scope.$watch("word.mediaLinks", function (list) {
+            if (!Array.isArray(list)) {
+              return;
+            }
+            stopLoadWatch();
+            list.forEach(inspect);
+          });
+
           scope.$watch(
             "word.mediaLinks",
             function () {
               scope.form.$dirty = true;
             },
             true
+          );
+
+          var linksOk = function (items) {
+            return items.every(function (item) {
+              if (item.$$pending || item.$$inspection && item.$$inspection.error) {
+                return false;
+              }
+              var locked = item.$$inspection && item.$$inspection.sourceLocked;
+              return locked || isChoosable(item.type);
+            });
+          };
+
+          scope.$watch(
+            function () {
+              var items = scope.word && scope.word.mediaLinks;
+              if (!Array.isArray(items)) {
+                return "ok";
+              }
+              return linksOk(items) ? "ok" : "invalid";
+            },
+            function (state) {
+              if (scope.form) {
+                scope.form.$setValidity("mediaLinkValid", state === "ok");
+              }
+            }
           );
         }
       };

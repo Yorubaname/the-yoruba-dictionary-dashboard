@@ -1,0 +1,21 @@
+<div class="modal-header">
+    <button type="button" class="close" ng-click="cancel()">&times;</button>
+    <h3 class="modal-title">Soft delete {{word}}</h3>
+</div>
+<div class="modal-body">
+    <p>
+        This takes the word off the website and out of the word lists. Nothing is lost: an admin will look
+        at it and decide whether to remove it for good.
+    </p>
+    <form name="softDeleteForm" novalidate>
+        <div class="form-group">
+            <label for="soft-delete-comment">Why should this word be removed? (required)</label>
+            <textarea id="soft-delete-comment" class="form-control" rows="3" ng-model="form.comment"
+                required></textarea>
+        </div>
+    </form>
+</div>
+<div class="modal-footer">
+    <button class="btn btn-danger" ng-click="softDelete()" ng-disabled="!hasComment() || saving">Soft Delete</button>
+    <button class="btn btn-default" ng-click="cancel()">Cancel</button>
+</div>
