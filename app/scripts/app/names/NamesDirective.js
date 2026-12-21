@@ -403,7 +403,8 @@ angular
     "$sce",
     "NamesService",
     "MediaLinksHelper",
-    function ($stateParams, $timeout, $sce, namesService, helper) {
+    "ENV",
+    function ($stateParams, $timeout, $sce, namesService, helper, ENV) {
       return {
         replace: true,
         restrict: "E",
@@ -423,6 +424,11 @@ angular
             return $sce.trustAsResourceUrl(url);
           };
           scope.needsConfirmation = helper.needsConfirmation;
+          // YDICT-114: the API stores the thumbnail the entry page shows when it inspects the link.
+          scope.thumbnailUrl = function (link) {
+            var id = link && link.$$inspection && link.$$inspection.thumbnailId;
+            return id ? ENV.baseUrl + "/v1/words/media/thumbnails/" + id : null;
+          };
 
           var isChoosable = function (type) {
             return helper.CHOOSABLE_SOURCES.indexOf(type) !== -1;

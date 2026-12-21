@@ -171,6 +171,23 @@ span.help-block {
   max-width: 100%;
   max-height: 320px;
 }
+/* YDICT-114: the stored thumbnail, at the size the entry page shows it (16:9, cropped). */
+.media-thumbnail-status {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.media-thumbnail {
+  width: 160px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+.media-thumbnail-missing {
+  margin-top: 8px;
+}
 
 /* YDICT-77: announcement banner. Sits above the fixed header and pushes the header and menus down while shown. */
 .media-announcement {

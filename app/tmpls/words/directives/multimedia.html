@@ -42,6 +42,13 @@
             <img ng-switch-when="Image" ng-src="{{link.$$inspection.render.url}}" class="media-preview-image" alt="Preview of the image link">
             <audio ng-switch-when="Audio" controls preload="none" ng-src="{{trustUrl(link.$$inspection.render.url)}}"></audio>
             <video ng-switch-when="Video" controls preload="none" ng-src="{{trustUrl(link.$$inspection.render.url)}}" class="media-preview-video"></video>
+            <div class="media-thumbnail-status" ng-if="link.$$inspection.thumbnail === 'found'">
+                <img ng-src="{{thumbnailUrl(link)}}" class="media-thumbnail" alt="Thumbnail for this link">
+                <small class="text-muted">Thumbnail shown on the entry page</small>
+            </div>
+            <p class="text-muted media-thumbnail-missing" ng-if="link.$$inspection.thumbnail === 'notFound'">
+                No thumbnail found: the entry page will show a placeholder for {{sourceName(link.type)}} instead. You can still save this link.
+            </p>
             <div class="checkbox" ng-if="needsConfirmation(link)">
                 <label>
                     <input type="checkbox" ng-model="link.$$confirmed"> The preview shows the right media
