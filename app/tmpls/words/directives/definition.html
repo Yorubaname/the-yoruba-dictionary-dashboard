@@ -12,7 +12,7 @@
             <div class="col-sm-8">
                 <label for="definition" class="required">Definition (Yoruba)</label>
                 <textarea id="definition" class="form-control" name="part[{{$index}}]" ng-model="definition.content"
-                    required></textarea>
+                    required keyboard></textarea>
                 <span ng-show="form.part[{{$index}}].$invalid && !form.part[{{$index}}].$pristine"
                     class="help-block text-danger">Definition in Yoruba part is required</span>
             </div>
@@ -71,7 +71,7 @@
             <div class="col-sm-6">
                 <label for="yoruba-example">In Yoruba</label>
                 <textarea id="yoruba-example" cols="10" rows="3" class="form-control" ng-model="example.content"
-                    required></textarea>
+                    required keyboard></textarea>
             </div>
             <div class="col-sm-4">
                 <label for="english-example">English equivalent</label>

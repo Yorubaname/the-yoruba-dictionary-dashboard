@@ -29,7 +29,7 @@
                   <i class="glyphicon glyphicon-question-sign"
                     title="If you can't properly tone-mark the word, give us your best alphabetic English approximation of how the word is pronounced. e.g. Oh-loo-nee-yee"></i>
                 </label>
-                <input type="text" id="pronunciation" class="form-control" ng-model="word.pronunciation" />
+                <input type="text" id="pronunciation" class="form-control" ng-model="word.pronunciation" keyboard />
               </div>
             </div>
           </div>
@@ -71,7 +71,7 @@
                 hyphen, e.g <em>a-lá-rè-nà</em></span>
               <br />
               <input type="text" id="syllables" class="form-control ng-pristine ng-valid ng-touched"
-                ng-model="word.syllables" />
+                ng-model="word.syllables" keyboard />
             </div>
           </div>
         </div>
@@ -86,7 +86,7 @@
                   <em>Oní-àfin</em>
                 </span>
                 <input type="text" id="morphology" class="form-control" ng-model="word.morphology"
-                  ng-blur="remove_self_morphology(); generate_glossary()" />
+                  ng-blur="remove_self_morphology(); generate_glossary()" keyboard />
               </div>
             </div>
           </div>
