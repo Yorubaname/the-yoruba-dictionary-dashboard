@@ -47,7 +47,7 @@
                 <small class="text-muted">Thumbnail shown on the entry page</small>
             </div>
             <p class="text-muted media-thumbnail-missing" ng-if="link.$$inspection.thumbnail === 'notFound'">
-                No thumbnail found: the entry page will show a {{sourceName(link.type)}} placeholder instead. You can still save this link.
+                No thumbnail found: the entry page will show a placeholder for {{sourceName(link.type)}} instead. You can still save this link.
             </p>
             <div class="checkbox" ng-if="needsConfirmation(link)">
                 <label>
