@@ -1,0 +1,59 @@
+<div class="row">
+    <div class="col-md-12">
+        <div class="heading_a">
+            <span class="heading_text">Soft-deleted Words</span>
+            <label class="pull-right checkbox-inline">
+                <input type="checkbox" ng-model="showDismissed" ng-change="toggleDismissed()"
+                    id="show-dismissed"> Show dismissed
+            </label>
+        </div>
+        <p class="text-muted">
+            Words that a lexicographer soft-deleted. They are hidden from everyone except admins.
+            <strong>Dismiss</strong> keeps a word deleted and takes it off this list;
+            <strong>Delete permanently</strong> removes it for good.
+        </p>
+
+        <div class="well well-sm text-center" ng-show="!words.length">
+            <h3 class="text-muted" ng-show="!showDismissed">No soft-deleted words to review.</h3>
+            <h3 class="text-muted" ng-show="showDismissed">No dismissed words.</h3>
+        </div>
+
+        <table class="table table-yuk2" ng-show="words.length">
+            <thead>
+                <tr>
+                    <th>Word</th>
+                    <th>Original title</th>
+                    <th>Why</th>
+                    <th>Deleted by</th>
+                    <th>Deleted</th>
+                    <th ng-show="showDismissed">Dismissed by</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr dir-paginate="entry in words|itemsPerPage:pagination.itemsPerPage" total-items="totalCount"
+                    current-page="pagination.current" class="soft-deleted-row">
+                    <td><a ui-sref="auth.words.edit_entries({entry:entry.word})"><strong>{{entry.word}}</strong></a></td>
+                    <td>{{entry.softDeletion.originalTitle}}</td>
+                    <td class="soft-deleted-comment">{{entry.softDeletion.comment}}</td>
+                    <td>{{entry.softDeletion.deletedBy}}</td>
+                    <td>{{entry.softDeletion.deletedAt | date:'medium'}}</td>
+                    <td ng-show="showDismissed">{{entry.softDeletion.dismissedBy}}</td>
+                    <td>
+                        <a class="btn btn-xs btn-default" ng-hide="showDismissed" ng-click="dismiss(entry)">Dismiss</a>
+                        <a class="btn btn-xs btn-danger" ng-click="deletePermanently(entry)">Delete permanently</a>
+                    </td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="7" class="text-center">
+                        <dir-pagination-controls max-size="12" direction-links="true" boundary-links="true"
+                            on-page-change="fetch(newPageNumber)">
+                        </dir-pagination-controls>
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>

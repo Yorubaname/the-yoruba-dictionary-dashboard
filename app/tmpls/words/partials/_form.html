@@ -166,8 +166,18 @@
         Publish
       </button>
 
+      <button type="button" class="btn btn-lg btn-warning" ng-click="unpublish()"
+        ng-show="(isAdmin || isLexicographer) && !new && word.state == 'PUBLISHED'">
+        Unpublish
+      </button>
+
       <a ng-click="delete()" class="btn btn-link btn-md text-muted pull-right" ng-hide="new || !isAdmin">Delete {{
         word.word }}</a>
+
+      <button type="button" class="btn btn-md btn-danger pull-right" ng-click="softDelete()"
+        ng-show="(isAdmin || isLexicographer) && !new && word.state != 'DELETED' && word.state != 'SUGGESTED'">
+        Soft Delete
+      </button>
     </div>
   </div>
 </form>

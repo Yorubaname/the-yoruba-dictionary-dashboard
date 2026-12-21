@@ -51,6 +51,12 @@ angular.module('CommonModule').controller('SideMenuController', [
         ]
       }
     ];
+    if ($rootScope.isAdmin === true) {
+      $scope.sections[1].submenu.push({
+        title: 'Soft-deleted Words',
+        link: 'auth.words.soft_deleted'
+      });
+    }
     if ($rootScope.isLexicographer === true || $rootScope.isAdmin === true) {
       $scope.sections.push({
         id: 2,

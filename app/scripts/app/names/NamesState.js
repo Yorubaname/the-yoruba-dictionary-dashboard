@@ -63,6 +63,17 @@ angular.module("NamesModule").config([
         url: "/definitions/needs-review",
         templateUrl: "tmpls/words/definitions-needs-review.html",
         controller: "namesDefinitionsNeedingReviewCtrl"
+      })
+      // Words > Soft-deleted Words (admins review and dismiss or permanently delete them)
+      .state("auth.words.soft_deleted", {
+        page_title: "Yoruba Words - Admin - Soft-deleted Words",
+        ncyBreadcrumb: { label: "Soft-deleted Words" },
+        url: "/soft-deleted",
+        templateUrl: "tmpls/words/soft-deleted.html",
+        controller: "namesSoftDeletedCtrl",
+        data: {
+          requiresAdminPriviledge: true
+        }
       });
   }
 ]);
