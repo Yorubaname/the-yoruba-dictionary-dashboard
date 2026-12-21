@@ -423,7 +423,6 @@ angular
           scope.trustUrl = function (url) {
             return $sce.trustAsResourceUrl(url);
           };
-          scope.needsConfirmation = helper.needsConfirmation;
           // YDICT-114: the API stores the thumbnail the entry page shows when it inspects the link.
           scope.thumbnailUrl = function (link) {
             var id = link && link.$$inspection && link.$$inspection.thumbnailId;
@@ -440,7 +439,6 @@ angular
             var link = (item.link || "").trim();
             item.$$seq = (item.$$seq || 0) + 1;
             var seq = item.$$seq;
-            item.$$confirmed = false;
             if (!link) {
               item.$$inspection = null;
               item.$$pending = false;
@@ -456,7 +454,6 @@ angular
                   }
                   var result = response.data || response;
                   item.$$pending = false;
-                  item.$$confirmed = false;
                   item.$$inspection = result;
                   if (result.sourceLocked) {
                     item.type = result.detectedSource;
@@ -483,7 +480,6 @@ angular
           scope.on_link_change = function (item) {
             // Answers to earlier keystrokes must not land while the new text waits to be checked.
             item.$$seq = (item.$$seq || 0) + 1;
-            item.$$confirmed = false;
             item.$$pending = !!(item.link || "").trim();
             if (item.$$timer) {
               $timeout.cancel(item.$$timer);
@@ -525,13 +521,12 @@ angular
             helper.move(scope.word.mediaLinks, index, step);
           };
 
-          // Saved links count as already confirmed. Check each one again so legacy sources are fixed up.
+          // Check each saved link again so legacy sources are fixed up.
           var stopLoadWatch = scope.$watch("word.mediaLinks", function (list) {
             if (!Array.isArray(list)) {
               return;
             }
             stopLoadWatch();
-            helper.markSaved(list);
             list.forEach(inspect);
           });
 
@@ -559,12 +554,11 @@ angular
               if (!Array.isArray(items)) {
                 return "ok";
               }
-              return (linksOk(items) ? "L" : "l") + (items.every(helper.isConfirmed) ? "C" : "c");
+              return linksOk(items) ? "ok" : "invalid";
             },
             function (state) {
               if (scope.form) {
-                scope.form.$setValidity("mediaLinkValid", state.charAt(0) === "L" || state === "ok");
-                scope.form.$setValidity("mediaConfirmed", state.charAt(1) === "C" || state === "ok");
+                scope.form.$setValidity("mediaLinkValid", state === "ok");
               }
             }
           );
