@@ -27,6 +27,7 @@
     "inject": false,
     "it": false,
     "expect": false,
-    "spyOn": false
+    "spyOn": false,
+    "jasmine": false
   }
 }
