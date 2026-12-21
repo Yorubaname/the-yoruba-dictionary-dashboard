@@ -4,12 +4,12 @@
 </div>
 <div class="modal-body">
     <p>
-        The word is renamed to <strong>{{word}}-Deleted</strong>, taken off the website and hidden from
-        everyone except admins. Its content is kept, and an admin will review it.
+        This takes the word off the website and out of the word lists. Nothing is lost: an admin will look
+        at it and decide whether to remove it for good.
     </p>
     <form name="softDeleteForm" novalidate>
         <div class="form-group">
-            <label for="soft-delete-comment">Why is this word being deleted? (required)</label>
+            <label for="soft-delete-comment">Why should this word be removed? (required)</label>
             <textarea id="soft-delete-comment" class="form-control" rows="3" ng-model="form.comment"
                 required></textarea>
         </div>
