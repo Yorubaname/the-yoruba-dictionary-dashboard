@@ -15,7 +15,8 @@
         </div>
         <div class="col-sm-3">
             <label>CAPTION</label>
-            <textarea cols="10" rows="2" class="form-control" ng-model="link.caption" required></textarea>
+            <textarea cols="10" rows="2" class="form-control media-caption-input" ng-model="link.caption"></textarea>
+            <small class="text-muted help-block">Optional: shown when someone hovers over the media</small>
         </div>
         <div class="col-sm-2">
             <label class="required">SOURCE</label>
@@ -49,11 +50,6 @@
             <p class="text-muted media-thumbnail-missing" ng-if="link.$$inspection.thumbnail === 'notFound'">
                 No thumbnail found: the entry page will show a placeholder for {{sourceName(link.type)}} instead. You can still save this link.
             </p>
-            <div class="checkbox" ng-if="needsConfirmation(link)">
-                <label>
-                    <input type="checkbox" ng-model="link.$$confirmed"> The preview shows the right media
-                </label>
-            </div>
         </div>
     </div>
 </div>

@@ -32,25 +32,6 @@ angular.module('NamesModule').factory('MediaLinksHelper', function () {
     list[target] = item;
   };
 
-  var markSaved = function (list) {
-    (list || []).forEach(function (item) {
-      item.$$saved = { link: item.link, type: item.type };
-    });
-  };
-
-  var needsConfirmation = function (item) {
-    var inspection = item && item.$$inspection;
-    if (!inspection || !inspection.render || inspection.render.kind === 'Link') {
-      return false;
-    }
-    var saved = item.$$saved;
-    return !saved || saved.link !== item.link || saved.type !== item.type;
-  };
-
-  var isConfirmed = function (item) {
-    return !needsConfirmation(item) || item.$$confirmed === true;
-  };
-
   var readStorage = function (key) {
     try {
       return window.localStorage.getItem(key);
@@ -84,9 +65,6 @@ angular.module('NamesModule').factory('MediaLinksHelper', function () {
     DISPLAY_NAMES: DISPLAY_NAMES,
     CHOOSABLE_SOURCES: CHOOSABLE_SOURCES,
     move: move,
-    markSaved: markSaved,
-    needsConfirmation: needsConfirmation,
-    isConfirmed: isConfirmed,
     isBannerDismissed: function () {
       return readStorage(BANNER_KEY) === '1';
     },
