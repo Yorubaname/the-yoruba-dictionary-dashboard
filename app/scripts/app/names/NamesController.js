@@ -354,8 +354,8 @@ angular
             controller: "namesSoftDeleteModalCtrl",
             resolve: { word: function () { return originalName; } }
           })
-          .result.then(function (newTitle) {
-            toastr.success(originalName + " was soft-deleted as " + newTitle);
+          .result.then(function () {
+            toastr.success(originalName + " has been removed and sent to an admin for review.");
             return $window.history.back();
           });
       };
