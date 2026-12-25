@@ -19,6 +19,8 @@ angular.module("NamesModule").controller("NameCounterController", [
       });
     });
     api.countNames("", function(resp) {
+      $scope.count_new_today = resp.newWordsToday;
+      $scope.count_new_this_week = resp.newWordsThisWeek;
       $scope.count_all_names = resp.totalWords;
       $(".countUpMe .all_names").each(function() {
         var target = this,
@@ -63,6 +65,9 @@ angular.module("NamesModule").controller("NameCounterController", [
           });
         theAnimation.start();
       });
+    });
+    api.getWordOfTheDay(function(resp) {
+      $scope.wordOfTheDay = resp || null;
     });
     $scope.latestNames = [];
     api
