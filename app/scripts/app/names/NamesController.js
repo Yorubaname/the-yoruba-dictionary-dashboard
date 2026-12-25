@@ -221,8 +221,8 @@ angular
     "toastr",
     "$window",
     "MediaLinksHelper",
-    "$modal",
-    function ($scope, $stateParams, $state, namesService, etymologyService, namesEtymologyWorkflow, toastr, $window, mediaLinksHelper, $modal) {
+    "$uibModal",
+    function ($scope, $stateParams, $state, namesService, etymologyService, namesEtymologyWorkflow, toastr, $window, mediaLinksHelper, $uibModal) {
       var originalName = null;
       $scope.showMediaNewBadge = mediaLinksHelper.showNewBadge();
       namesService.prevAndNextNames($stateParams.entry, function (prev, next) {
@@ -348,7 +348,7 @@ angular
 
       // Asks why, then renames the word to "<word>-Deleted" and hides it from everyone but admins.
       $scope.softDelete = function () {
-        return $modal
+        return $uibModal
           .open({
             templateUrl: "tmpls/words/partials/softDeleteModal.html",
             controller: "namesSoftDeleteModalCtrl",
@@ -363,11 +363,11 @@ angular
   ])
   .controller("namesSoftDeleteModalCtrl", [
     "$scope",
-    "$modalInstance",
+    "$uibModalInstance",
     "NamesService",
     "toastr",
     "word",
-    function ($scope, $modalInstance, namesService, toastr, word) {
+    function ($scope, $uibModalInstance, namesService, toastr, word) {
       $scope.word = word;
       $scope.form = { comment: "" };
       $scope.saving = false;
@@ -382,7 +382,7 @@ angular
         return namesService
           .softDeleteName(word, $scope.form.comment.trim())
           .then(function (newTitle) {
-            $modalInstance.close(newTitle);
+            $uibModalInstance.close(newTitle);
           })
           .catch(function (error) {
             $scope.saving = false;
@@ -392,7 +392,7 @@ angular
       };
 
       $scope.cancel = function () {
-        $modalInstance.dismiss("cancel");
+        $uibModalInstance.dismiss("cancel");
       };
     }
   ])

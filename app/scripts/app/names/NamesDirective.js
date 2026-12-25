@@ -619,10 +619,10 @@ angular
   ])
   .directive("feedback", [
     "NamesService",
-    "$modal",
+    "$uibModal",
     "$stateParams",
     "$rootScope",
-    function (api, $modal, $stateParams, $rootScope) {
+    function (api, $uibModal, $stateParams, $rootScope) {
       return {
         //replace: true,
         restrict: "EA",
@@ -632,10 +632,10 @@ angular
             scope.feedbacks = resp;
           });
           scope.showFeedbacks = function () {
-            $modal.open({
+            $uibModal.open({
               templateUrl: "tmpls/words/partials/feedbackModal.html",
               size: "md",
-              controller: function ($scope, $modalInstance) {
+              controller: function ($scope, $uibModalInstance) {
                 $scope.modalTitle = "Feedbacks on " + attributes.word;
                 $scope.feedbacks = scope.feedbacks;
                 $scope.isAdmin = $rootScope.isAdmin;
@@ -643,7 +643,7 @@ angular
                 $scope.deleteFeedbacks = function () {
                   api.deleteFeedbacks(attributes.word, function () {
                     $scope.feedbacks.splice(0, $scope.feedbacks.length);
-                    $modalInstance.close();
+                    $uibModalInstance.close();
                   });
                 };
                 // delete one feedback by id and remove from list
@@ -651,12 +651,12 @@ angular
                   api.deleteFeedback(feedback.id, feedback.word, function () {
                     $scope.feedbacks.splice($scope.feedbacks.indexOf(feedback), 1);
                     if (!$scope.feedbacks.length) {
-                      $modalInstance.close();
+                      $uibModalInstance.close();
                     }
                   });
                 };
                 $scope.cancel = function () {
-                  $modalInstance.dismiss("cancel");
+                  $uibModalInstance.dismiss("cancel");
                 };
               }
             });
@@ -666,8 +666,8 @@ angular
     }
   ])
   .directive("history", [
-    "$modal",
-    function ($modal) {
+    "$uibModal",
+    function ($uibModal) {
       var MAX_EVENTS = 10;
       var KINDS = [
         { list: "publishers", label: "Published", css: "label-success" },
@@ -722,10 +722,10 @@ angular
           }, true);
 
           scope.showHistory = function () {
-            $modal.open({
+            $uibModal.open({
               templateUrl: "tmpls/words/partials/historyModal.html",
               size: "md",
-              controller: function ($scope, $modalInstance) {
+              controller: function ($scope, $uibModalInstance) {
                 $scope.modalTitle = "History of " + (scope.word && scope.word.word || "");
                 // Latest events first; the creation event is pinned at the bottom even when truncated.
                 $scope.events = scope.historyEvents.slice(0, MAX_EVENTS);
@@ -735,7 +735,7 @@ angular
                   return { label: kind.label, css: kind.css, count: (scope.word && scope.word[kind.list] || []).length };
                 });
                 $scope.cancel = function () {
-                  $modalInstance.dismiss("cancel");
+                  $uibModalInstance.dismiss("cancel");
                 };
               }
             });
