@@ -1251,6 +1251,9 @@ h5 {
   padding: 4px 20px;
   background: rgba(0, 0, 0, 0.2);
 }
+.stats_row_gap {
+  height: 15px;
+}
 .word_of_the_day,
 .word_of_the_day:hover,
 .word_of_the_day:focus {
