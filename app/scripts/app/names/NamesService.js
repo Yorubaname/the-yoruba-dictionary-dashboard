@@ -274,6 +274,10 @@ angular.module("NamesModule").service("NamesService", [
     this.dismissSoftDeletedName = function (word) {
       return api.postJson("/v1/words/" + encodeURIComponent(word) + "/dismiss");
     };
+    /** Today's word ({ date, word, definition }); empty when there is none. */
+    this.getWordOfTheDay = function (fn) {
+      return api.get("/v1/words/word-of-the-day").success(fn);
+    };
     this.getRecentlyIndexedNames = function (fn) {
       return api.get("/v1/words/search/activity?q=index").success(fn);
     };
