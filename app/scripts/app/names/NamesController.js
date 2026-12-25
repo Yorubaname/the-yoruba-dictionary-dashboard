@@ -159,7 +159,7 @@ angular
             duplicateWarningToast = toastr.error('Word already exists. <a class="toast-edit-link" href="#/words/edit/' + encodeURIComponent(existing.key || existing.word) + '">Edit this word</a>', '', {
               allowHtml: true, timeOut: 0, extendedTimeOut: 0, closeButton: true, tapToDismiss: false
             });
-          }).error(function (response, status) {
+          }, { background: true }).error(function (response, status) {
             if (lookupId !== duplicateLookupId || candidate.toLocaleLowerCase() !== ($scope.word.word || '').trim().toLocaleLowerCase()) return;
             wordControl.$setValidity('duplicateCheck', true);
             if (status === 404) wordControl.$setValidity('alreadyExists', true);
@@ -223,7 +223,8 @@ angular
     "MediaLinksHelper",
     "$uibModal",
     "ENV",
-    function ($scope, $stateParams, $state, namesService, etymologyService, namesEtymologyWorkflow, toastr, $window, mediaLinksHelper, $uibModal, ENV) {
+    "$timeout",
+    function ($scope, $stateParams, $state, namesService, etymologyService, namesEtymologyWorkflow, toastr, $window, mediaLinksHelper, $uibModal, ENV, $timeout) {
       var originalName = null;
 
       var setState = function (state) {
@@ -235,9 +236,16 @@ angular
           state === 'DELETED' ? 'label-inverse' : 'label-default';
       };
 
+      // The word as loaded or last saved. The form's $dirty can't tell: the form's directives set it on load.
+      var savedWord = null;
+      var hasUnsavedChanges = function () {
+        return savedWord !== null && angular.toJson($scope.word) !== savedWord;
+      };
+
       // The API takes a published word off the website when an edit is saved; other states don't change.
       var markSaved = function () {
         if ($scope.word.state === 'PUBLISHED') setState('MODIFIED');
+        savedWord = angular.toJson($scope.word);
       };
 
       $scope.showMediaNewBadge = mediaLinksHelper.showNewBadge();
@@ -262,6 +270,11 @@ angular
             grammaticalFeature: null
           });
         }
+
+        // Wait for the form's directives to fill in missing fields, so those don't count as changes.
+        $timeout(function () {
+          savedWord = angular.toJson($scope.word);
+        });
       });
 
       $scope.remove_self_morphology = function () {
@@ -318,7 +331,7 @@ angular
       };
 
       $scope.goto = function (entry) {
-        namesService.updateName(originalName, $scope.word);
+        if (hasUnsavedChanges() && !$window.confirm("Your changes to " + originalName + " are not saved. Leave without saving them?")) return;
         return $state.go("auth.words.edit_entries", { entry: entry });
       };
 

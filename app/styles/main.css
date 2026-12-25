@@ -5697,3 +5697,93 @@ body.error_page {
   outline: 2px solid rgba(255, 255, 255, 0.8) !important;
   outline-offset: 1px;
 }
+
+/* Page blocked while it waits for the API (BusyOverlay.js) */
+.busy-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  /* above pop-up windows and the on-screen keyboard, below the toast messages */
+  z-index: 100000;
+  cursor: wait;
+}
+.page-busy .busy-overlay {
+  display: block;
+  /* clicks are blocked at once; the drum appears only when the wait is noticeable */
+  animation: busy-dim 0.2s ease-out 0.3s both;
+}
+.busy-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 220px;
+  padding: 20px 20px 14px;
+  text-align: center;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+  transform: translate(-50%, -50%);
+}
+.page-busy .busy-card {
+  animation: busy-appear 0.2s ease-out 0.3s both;
+}
+.busy-text {
+  margin: 8px 0 0;
+  font-size: 15px;
+  color: #333333;
+}
+.busy-stick {
+  transform-origin: 186px 62px;
+  animation: busy-hit 0.6s ease-in infinite;
+}
+.busy-drum-body {
+  transform-origin: 95px 180px;
+  animation: busy-bounce 0.6s ease-out infinite;
+}
+.busy-waves path {
+  opacity: 0;
+  animation: busy-wave 0.6s ease-out infinite;
+}
+.busy-waves path:nth-child(2) {
+  animation-delay: 0.08s;
+}
+.busy-waves path:nth-child(3) {
+  animation-delay: 0.16s;
+}
+@keyframes busy-dim {
+  from { background-color: rgba(0, 0, 0, 0); }
+  to { background-color: rgba(0, 0, 0, 0.35); }
+}
+@keyframes busy-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes busy-hit {
+  0% { transform: rotate(0deg); }
+  45% { transform: rotate(24deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes busy-bounce {
+  0% { transform: scale(1.03, 0.97); }
+  30% { transform: scale(1, 1); }
+  100% { transform: scale(1, 1); }
+}
+@keyframes busy-wave {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 0; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .busy-stick,
+  .busy-drum-body,
+  .busy-waves path {
+    animation: none;
+  }
+  .busy-waves path {
+    opacity: 1;
+  }
+}

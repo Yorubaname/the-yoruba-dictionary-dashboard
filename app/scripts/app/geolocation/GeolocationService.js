@@ -10,7 +10,7 @@ angular.module('dashboardappApp').service('geolocationService', [
     this.load = function (reload) {
       if (!geolocations || reload) {
         // Replace with your API endpoint or data source
-        return $http.get(baseUrl).then(function (response) {
+        return $http.get(baseUrl, { background: !reload }).then(function (response) {
           geolocations = response.data;
           return geolocations;
         });

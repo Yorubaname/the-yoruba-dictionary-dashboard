@@ -2,7 +2,7 @@
 
 describe("Module: NamesModule: Controller: namesEditEntryCtrl", function () {
 
-    var $scope, $q, namesService, modal, choice, published, history;
+    var $scope, $q, namesService, modal, choice, published, history, confirms, answer, visited;
 
     // Mimics $http's .success/.error on calls that finish at once.
     function done(ok) {
@@ -14,7 +14,7 @@ describe("Module: NamesModule: Controller: namesEditEntryCtrl", function () {
     }
 
     function open(word, role) {
-        angular.mock.inject(function ($rootScope, $controller, _$q_) {
+        angular.mock.inject(function ($rootScope, $controller, _$q_, $timeout) {
             $q = _$q_;
             $scope = $rootScope.$new();
             $scope.isAdmin = role === "admin";
@@ -22,6 +22,9 @@ describe("Module: NamesModule: Controller: namesEditEntryCtrl", function () {
             choice = $q.defer();
             published = true;
             history = [];
+            confirms = 0;
+            answer = true;
+            visited = [];
             modal = null;
             namesService = {
                 prevAndNextNames: angular.noop,
@@ -35,16 +38,17 @@ describe("Module: NamesModule: Controller: namesEditEntryCtrl", function () {
             $controller("namesEditEntryCtrl", {
                 $scope: $scope,
                 $stateParams: { entry: word.key },
-                $state: {},
+                $state: { go: function (state, params) { visited.push(params.entry); } },
                 NamesService: namesService,
                 EtymologyService: { submitMissingDefinitions: function () { return $q.when(null); } },
                 NamesEtymologyWorkflow: { formatSubmittedMeaningsMessage: angular.noop },
                 toastr: { info: angular.noop, warning: angular.noop, error: angular.noop },
-                $window: { confirm: function () { return true; }, history: { back: function () { history.push("back"); } } },
+                $window: { confirm: function () { confirms++; return answer; }, history: { back: function () { history.push("back"); } } },
                 MediaLinksHelper: { showNewBadge: angular.noop },
                 $uibModal: { open: function (options) { modal = options; return { result: choice.promise }; } },
                 ENV: { websiteUrl: "https://site.test" }
             });
+            $timeout.flush();
         });
     }
 
@@ -111,6 +115,39 @@ describe("Module: NamesModule: Controller: namesEditEntryCtrl", function () {
             $scope.submit();
             expect(modal.resolve.canPublish()).toBe(role !== "lex_basic");
         });
+    });
+
+    it("moves to another word without saving or asking when nothing changed", function () {
+        open(word("PUBLISHED"), "admin");
+        $scope.goto("next");
+        expect(namesService.updates.length).toBe(0);
+        expect(confirms).toBe(0);
+        expect(visited).toEqual(["next"]);
+    });
+
+    it("asks before leaving unsaved changes, and stays when told to", function () {
+        open(word("PUBLISHED"), "admin");
+        $scope.word.pronunciation = "x";
+        answer = false;
+        $scope.goto("next");
+        expect(visited).toEqual([]);
+        answer = true;
+        $scope.goto("next");
+        expect(confirms).toBe(2);
+        expect(visited).toEqual(["next"]);
+        expect(namesService.updates.length).toBe(0);
+    });
+
+    it("does not ask when the changes were just saved, but asks again after another change", function () {
+        open(word("NEW"), "admin");
+        $scope.word.pronunciation = "saved";
+        $scope.submit();
+        $scope.$digest();
+        $scope.goto("next");
+        expect(confirms).toBe(0);
+        $scope.word.pronunciation = "x";
+        $scope.goto("next");
+        expect(confirms).toBe(1);
     });
 
     it("links to the saved title on the website, encoded", function () {
