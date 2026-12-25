@@ -420,8 +420,15 @@ angular
           scope.sourceName = function (type) {
             return helper.DISPLAY_NAMES[type] || type;
           };
+          // One trusted value per URL. Since AngularJS 1.7, ng-src on <audio> and <video> watches the trusted object
+          // itself, so a new object on every digest never settles and aborts the page ($rootScope:infdig).
+          var trustedUrls = {};
           scope.trustUrl = function (url) {
-            return $sce.trustAsResourceUrl(url);
+            if (!url) return url;
+            if (!Object.prototype.hasOwnProperty.call(trustedUrls, url)) {
+              trustedUrls[url] = $sce.trustAsResourceUrl(url);
+            }
+            return trustedUrls[url];
           };
           // YDICT-114: the API stores the thumbnail the entry page shows when it inspects the link.
           scope.thumbnailUrl = function (link) {
