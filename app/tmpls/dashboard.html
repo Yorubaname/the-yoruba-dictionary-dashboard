@@ -57,6 +57,32 @@
             </a>
         </div>
     </div>
+    <div class="clearfix hidden-xs stats_row_gap"></div>
+    <div class="col-sm-3 col-xs-4">
+        <div class="info_box_var_1 box_bg_a" title="Words published for the first time today (Lagos time)">
+            <div class="info_box_body">
+                <span class="new_today">{{count_new_today || '0'}}</span>
+            </div>
+            <div class="info_box_footer"><strong>New Today</strong></div>
+        </div>
+    </div>
+    <div class="col-sm-3 col-xs-4">
+        <div class="info_box_var_1 box_bg_a" title="Words published for the first time in the last 7 days, including today">
+            <div class="info_box_body">
+                <span class="new_this_week">{{count_new_this_week || '0'}}</span>
+            </div>
+            <div class="info_box_footer"><strong>New This Week</strong></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xs-12" ng-if="wordOfTheDay">
+        <a class="info_box_var_1 box_bg_d word_of_the_day" ui-sref="auth.words.edit_entries({entry:wordOfTheDay.word})">
+            <span class="info_box_body">
+                <span lang="yo">{{wordOfTheDay.word}}</span>
+                <small>{{wordOfTheDay.definition.englishTranslation || wordOfTheDay.definition.content}}</small>
+            </span>
+            <span class="info_box_footer"><strong>Word of the Day</strong></span>
+        </a>
+    </div>
 </div>
 <div class="row mHeight" ng-controller="SearchController">
     <div class="col-sm-8">
