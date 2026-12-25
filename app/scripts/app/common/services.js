@@ -26,8 +26,10 @@ angular.module('CommonModule').service('baseService', [
             return withLegacyCallbacks($httpService(config));
         }
         $http.defaults = $httpService.defaults;
-        this.get = function (endpoint, data, headers) {
+        // options.background: the request runs while someone types, so it doesn't block the page (see BusyOverlay.js).
+        this.get = function (endpoint, data, headers, options) {
             return $http({
+                background: !!(options && options.background),
                 method: 'GET',
                 url: endpoint,
                 params: data ? data : '',
@@ -42,8 +44,9 @@ angular.module('CommonModule').service('baseService', [
                 data: $.param(data)
             });
         };
-        this.postJson = function (endpoint, data) {
+        this.postJson = function (endpoint, data, options) {
             return $http({
+                background: !!(options && options.background),
                 method: 'POST',
                 url: endpoint,
                 data: data ? data : ''
@@ -110,7 +113,8 @@ angular.module('CommonModule').service('baseService', [
     'toastr',
     '$localStorage',
     '$state',
-    function (FileUploader, ENV, toastr, $localStorage) {
+    'busyOverlay',
+    function (FileUploader, ENV, toastr, $localStorage, $state, busyOverlay) {
         FileUploader.prototype.setEndpoint = function setEndpoint(endpoint) {
             this.url = ENV.baseUrl + endpoint;
         };
@@ -159,6 +163,7 @@ angular.module('CommonModule').service('baseService', [
             };
             uploader.onBeforeUploadItem = function (item) {
                 console.info('onBeforeUploadItem', item);
+                item.releasePage = busyOverlay.block();
             };
             uploader.onProgressItem = function (fileItem, progress) {
                 console.info('onProgressItem', fileItem, progress);
@@ -178,6 +183,7 @@ angular.module('CommonModule').service('baseService', [
                 console.info('onCancelItem', fileItem, response, status, headers);
             };
             uploader.onCompleteItem = function (fileItem, response) {
+                if (fileItem.releasePage) fileItem.releasePage();
                 toastr.success('Upload Complete' + onComplete);
                 successCallback(response);
                 fileItem.remove();

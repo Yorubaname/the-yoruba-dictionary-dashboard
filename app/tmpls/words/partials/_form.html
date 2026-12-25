@@ -161,8 +161,8 @@
         {{ new ? "Submit for Review" : "Save Entry" }}
       </button>
 
-      <button class="btn btn-lg btn-info" ng-click="publish()" ng-disabled="form.$invalid || !form.$dirty" ng-hide="new"
-        ng-show="isAdmin || isLexicographer && !new && word.state!='PUBLISHED'">
+      <button class="btn btn-lg btn-info" ng-click="publish()" ng-disabled="form.$invalid || !form.$dirty"
+        ng-show="(isAdmin || isLexicographer) && !new && word && word.state != 'PUBLISHED'">
         Publish
       </button>
 

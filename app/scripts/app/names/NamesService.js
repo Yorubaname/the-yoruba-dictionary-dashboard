@@ -10,7 +10,7 @@ angular.module("NamesModule").service("NamesService", [
   "_",
   function (api, toastr, $state, $localStorage, $timeout, _) {
     var cacheNames = function () {
-      return api.get("/v1/words?all=true").success(function (resp) {
+      return api.get("/v1/words?all=true", null, null, { background: true }).success(function (resp) {
         $localStorage.entries = resp;
       });
     };
@@ -70,7 +70,7 @@ angular.module("NamesModule").service("NamesService", [
       if ($localStorage.entries && $localStorage.entries.length)
         return getPrevAndNextNames(word, fn);
       else {
-        return api.get("/v1/words").success(function (resp) {
+        return api.get("/v1/words", null, null, { background: true }).success(function (resp) {
           $localStorage.entries = resp;
           return getPrevAndNextNames(word, fn);
         });
@@ -79,7 +79,7 @@ angular.module("NamesModule").service("NamesService", [
     var namesLoadRequest;
     var requestAllNames = function () {
       if (!namesLoadRequest) {
-        var request = api.get("/v1/words", { all: true });
+        var request = api.get("/v1/words", { all: true }, null, { background: true });
         namesLoadRequest = request;
         request.then(
           function (response) {
@@ -204,9 +204,9 @@ angular.module("NamesModule").service("NamesService", [
      * Get a name
      * returns the one or zero result
      */
-    this.getName = function (name, duplicate, fn) {
+    this.getName = function (name, duplicate, fn, options) {
       return api
-        .get("/v1/words/" + name, { duplicates: duplicate })
+        .get("/v1/words/" + name, { duplicates: duplicate }, null, options)
         .success(function (resp) {
           return fn(resp);
         });
@@ -282,7 +282,7 @@ angular.module("NamesModule").service("NamesService", [
       return api.get("/v1/words/search/activity?q=index").success(fn);
     };
     this.inspectMediaLink = function (link, type) {
-      return api.postJson("/v1/words/media/inspect", { link: link, type: type || null });
+      return api.postJson("/v1/words/media/inspect", { link: link, type: type || null }, { background: true });
     };
     this.addNameToIndex = function (name) {
       return api.postJson("/v1/words/search/indexes/" + name);
