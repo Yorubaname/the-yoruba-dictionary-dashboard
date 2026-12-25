@@ -1252,6 +1252,7 @@ h5 {
   background: rgba(0, 0, 0, 0.2);
 }
 .stats_row_gap {
+  clear: both;
   height: 15px;
 }
 .word_of_the_day,
