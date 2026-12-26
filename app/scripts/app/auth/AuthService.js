@@ -10,7 +10,8 @@ angular.module('AuthModule').service('AuthService', [
   'toastr',
   'ENV',
   'sessionGuard',
-  function (api, usersApi, $localStorage, $state, $rootScope, $timeout, toastr, ENV, sessionGuard) {
+  'unsavedChanges',
+  function (api, usersApi, $localStorage, $state, $rootScope, $timeout, toastr, ENV, sessionGuard, unsavedChanges) {
     this.getUser = function () {
       return api.get('/v1/auth/user').then(function (response) {
         return response;
@@ -53,6 +54,8 @@ angular.module('AuthModule').service('AuthService', [
     };
     // Log out function
     this.logout = function () {
+      // Asked here because the session is cleared before the page changes.
+      if (!unsavedChanges.confirmLeave()) return;
       sessionGuard.clearSession();
       $timeout(function () {
         $state.go('login');

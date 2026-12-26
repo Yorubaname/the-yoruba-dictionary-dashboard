@@ -124,10 +124,13 @@ angular
     "toastr",
     "$timeout",
     "MediaLinksHelper",
-    function ($rootScope, $scope, namesService, etymologyService, namesEtymologyWorkflow, toastr, $timeout, mediaLinksHelper) {
+    "unsavedChanges",
+    function ($rootScope, $scope, namesService, etymologyService, namesEtymologyWorkflow, toastr, $timeout, mediaLinksHelper, unsavedChanges) {
       $scope.new = true;
       $scope.showMediaNewBadge = mediaLinksHelper.showNewBadge();
       $scope.word = {};
+      unsavedChanges.track($scope, function () { return $scope.word; });
+      unsavedChanges.reset();
 
       var duplicateLookupTimeout = null;
       var duplicateLookupId = 0;
@@ -187,6 +190,7 @@ angular
           return namesService.addName($scope.word, function () {
             // reset the form models fields
             $scope.word = {};
+            unsavedChanges.reset();
           });
         }
 
@@ -195,6 +199,7 @@ angular
             return namesService.addName($scope.word, function () {
               // reset the form models fields
               $scope.word = {};
+              unsavedChanges.reset();
             });
           });
       };
@@ -223,8 +228,8 @@ angular
     "MediaLinksHelper",
     "$uibModal",
     "ENV",
-    "$timeout",
-    function ($scope, $stateParams, $state, namesService, etymologyService, namesEtymologyWorkflow, toastr, $window, mediaLinksHelper, $uibModal, ENV, $timeout) {
+    "unsavedChanges",
+    function ($scope, $stateParams, $state, namesService, etymologyService, namesEtymologyWorkflow, toastr, $window, mediaLinksHelper, $uibModal, ENV, unsavedChanges) {
       var originalName = null;
 
       var setState = function (state) {
@@ -236,16 +241,12 @@ angular
           state === 'DELETED' ? 'label-inverse' : 'label-default';
       };
 
-      // The word as loaded or last saved. The form's $dirty can't tell: the form's directives set it on load.
-      var savedWord = null;
-      var hasUnsavedChanges = function () {
-        return savedWord !== null && angular.toJson($scope.word) !== savedWord;
-      };
+      unsavedChanges.track($scope, function () { return $scope.word; });
 
       // The API takes a published word off the website when an edit is saved; other states don't change.
       var markSaved = function () {
         if ($scope.word.state === 'PUBLISHED') setState('MODIFIED');
-        savedWord = angular.toJson($scope.word);
+        unsavedChanges.markSaved();
       };
 
       $scope.showMediaNewBadge = mediaLinksHelper.showNewBadge();
@@ -271,10 +272,7 @@ angular
           });
         }
 
-        // Wait for the form's directives to fill in missing fields, so those don't count as changes.
-        $timeout(function () {
-          savedWord = angular.toJson($scope.word);
-        });
+        unsavedChanges.reset();
       });
 
       $scope.remove_self_morphology = function () {
@@ -331,7 +329,6 @@ angular
       };
 
       $scope.goto = function (entry) {
-        if (hasUnsavedChanges() && !$window.confirm("Your changes to " + originalName + " are not saved. Leave without saving them?")) return;
         return $state.go("auth.words.edit_entries", { entry: entry });
       };
 
@@ -375,6 +372,7 @@ angular
           )
         ) {
           return namesService.deleteName($scope.word, function () {
+            unsavedChanges.markSaved(); // the word is gone, so there is nothing left to save
             return $window.history.back();
           });
         }
@@ -404,6 +402,7 @@ angular
           })
           .result.then(function () {
             toastr.success(originalName + " has been removed and sent to an admin for review.");
+            unsavedChanges.markSaved();
             return $window.history.back();
           });
       };
