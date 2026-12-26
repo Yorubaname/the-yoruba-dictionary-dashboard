@@ -10,7 +10,7 @@
     </div>
     <div class="col-xs-12" style="margin-top:20px;">
         <div class="heading_a"><span class="heading_text">Update Word Entry: {{word.word}}</span> <span class="label" ng-class="statusClass">{{word.state}}</span>
-            <a class="btn btn-link btn-sm" target="_blank" rel="noopener" ng-href="{{websiteUrl}}"
+            <a class="btn btn-primary btn-sm" style="margin-left:8px;" target="_blank" rel="noopener" ng-href="{{websiteUrl}}"
                 ng-if="websiteUrl && word.state === 'PUBLISHED'">View on website <span class="glyphicon glyphicon-new-window"></span></a>
             <feedback word="{{ word.word }}"></feedback>
             <history class="pull-right" style="margin-right:6px;"></history>
