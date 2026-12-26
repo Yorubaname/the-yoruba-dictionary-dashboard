@@ -404,7 +404,8 @@ angular
     "NamesService",
     "MediaLinksHelper",
     "ENV",
-    function ($stateParams, $timeout, $sce, namesService, helper, ENV) {
+    "unsavedChanges",
+    function ($stateParams, $timeout, $sce, namesService, helper, ENV, unsavedChanges) {
       return {
         replace: true,
         restrict: "E",
@@ -463,9 +464,9 @@ angular
                   item.$$pending = false;
                   item.$$inspection = result;
                   if (result.sourceLocked) {
-                    item.type = result.detectedSource;
+                    unsavedChanges.quietly(function () { item.type = result.detectedSource; });
                   } else if (!isChoosable(item.type)) {
-                    item.type = result.suggestedSource || "";
+                    unsavedChanges.quietly(function () { item.type = result.suggestedSource || ""; });
                     if (item.type) {
                       // Ask again with the pre-selected source so the preview matches it.
                       inspect(item);
