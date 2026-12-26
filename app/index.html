@@ -76,6 +76,7 @@
   <!-- Common Module -->
   <script src="scripts/app/common/CommonModule.js"></script>
   <script src="scripts/app/common/filters.js"></script>
+  <script src="scripts/app/common/BusyOverlay.js"></script>
   <script src="scripts/app/common/services.js"></script>
   <script src="scripts/app/common/directives.js"></script>
   <script src="scripts/app/common/SideMenuController.js"></script>
@@ -127,6 +128,50 @@
   </div>
 
   <div ui-view autoscroll="false" class="mainView-animate"></div>
+
+  <!-- Shown while the page waits for the API (scripts/app/common/BusyOverlay.js): a talking drum being played -->
+  <div id="busy-overlay" class="busy-overlay" role="status" aria-hidden="true">
+    <div class="busy-card">
+      <svg class="busy-drum" viewBox="-20 -56 260 246" width="195" height="185" aria-hidden="true" focusable="false">
+        <!-- Sound waves: arcs centred on the drum skin (95, 50) -->
+        <g class="busy-waves" fill="none" stroke="#e08a1e" stroke-width="4" stroke-linecap="round">
+          <path d="M44 28 A55 55 0 0 1 78 -2" />
+          <path d="M44 28 A55 55 0 0 1 78 -2" />
+          <path d="M44 28 A55 55 0 0 1 78 -2" />
+        </g>
+        <g class="busy-drum-body">
+          <path d="M48 52 C50 88 84 92 84 110 C84 128 50 132 48 168 L142 168 C140 132 106 128 106 110 C106 92 140 88 142 52 Z" fill="#7a3b14" />
+          <g stroke="#f0cf96" stroke-width="2.5" fill="none">
+            <path d="M52 56 C56 88 87 94 87 110 C87 126 56 132 52 164" />
+            <path d="M66 60 C69 90 91 95 91 110 C91 125 69 130 66 168" />
+            <path d="M81 62 C82 90 93 96 93 110 C93 124 82 130 81 170" />
+            <path d="M95 62 L95 170" />
+            <path d="M109 62 C108 90 97 96 97 110 C97 124 108 130 109 170" />
+            <path d="M124 60 C121 90 99 95 99 110 C99 125 121 130 124 168" />
+            <path d="M138 56 C134 88 103 94 103 110 C103 126 134 132 138 164" />
+          </g>
+          <rect x="82" y="104" width="26" height="12" rx="5" fill="#b3261e" />
+          <ellipse cx="95" cy="168" rx="49" ry="13" fill="#4a210a" />
+          <ellipse cx="95" cy="166" rx="45" ry="10" fill="#c99556" />
+          <ellipse cx="95" cy="52" rx="49" ry="15" fill="#4a210a" />
+          <ellipse class="busy-drum-skin" cx="95" cy="50" rx="44" ry="11.5" fill="#f6e3c0" />
+          <circle cx="46" cy="62" r="4" fill="#e0b040" />
+          <circle cx="60" cy="69" r="4" fill="#e0b040" />
+          <circle cx="78" cy="73" r="4" fill="#e0b040" />
+          <circle cx="112" cy="73" r="4" fill="#e0b040" />
+          <circle cx="130" cy="69" r="4" fill="#e0b040" />
+          <circle cx="144" cy="62" r="4" fill="#e0b040" />
+        </g>
+        <!-- Drawn at the moment it hits the skin; the animation lifts it from here -->
+        <g class="busy-stick">
+          <path d="M214 84 L152 22 Q138 8 124 18 Q113 26 112 43" fill="none" stroke="#3b1c0a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M214 84 L194 64" fill="none" stroke="#b3261e" stroke-width="10" stroke-linecap="round" />
+          <ellipse cx="112" cy="45" rx="8" ry="4.5" fill="#3b1c0a" />
+        </g>
+      </svg>
+      <p class="busy-text">Please wait&hellip;</p>
+    </div>
+  </div>
 
 </body>
 

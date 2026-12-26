@@ -376,7 +376,8 @@ module.exports = function (grunt) {
         constants: {
           ENV: {
             name: "development",
-            baseUrl: 'http://local.yorubaword.com:9001/api'
+            baseUrl: 'http://local.yorubaword.com:9001/api',
+            websiteUrl: 'http://local.yorubaword.com:9003'
           }
         }
       },
@@ -388,7 +389,8 @@ module.exports = function (grunt) {
         constants: {
           ENV: {
             name: "staging",
-            baseUrl: "https://staging.yorubaword.com/api"
+            baseUrl: "https://staging.yorubaword.com/api",
+            websiteUrl: "https://staging.yorubaword.com"
           }
         }
       },
@@ -399,7 +401,8 @@ module.exports = function (grunt) {
         constants: {
           ENV: {
             name: "production",
-            baseUrl: "https://www.yorubaword.com/api"
+            baseUrl: "https://www.yorubaword.com/api",
+            websiteUrl: "https://www.yorubaword.com"
           }
         }
       }

@@ -159,7 +159,7 @@ angular
             duplicateWarningToast = toastr.error('Word already exists. <a class="toast-edit-link" href="#/words/edit/' + encodeURIComponent(existing.key || existing.word) + '">Edit this word</a>', '', {
               allowHtml: true, timeOut: 0, extendedTimeOut: 0, closeButton: true, tapToDismiss: false
             });
-          }).error(function (response, status) {
+          }, { background: true }).error(function (response, status) {
             if (lookupId !== duplicateLookupId || candidate.toLocaleLowerCase() !== ($scope.word.word || '').trim().toLocaleLowerCase()) return;
             wordControl.$setValidity('duplicateCheck', true);
             if (status === 404) wordControl.$setValidity('alreadyExists', true);
@@ -222,8 +222,32 @@ angular
     "$window",
     "MediaLinksHelper",
     "$uibModal",
-    function ($scope, $stateParams, $state, namesService, etymologyService, namesEtymologyWorkflow, toastr, $window, mediaLinksHelper, $uibModal) {
+    "ENV",
+    "$timeout",
+    function ($scope, $stateParams, $state, namesService, etymologyService, namesEtymologyWorkflow, toastr, $window, mediaLinksHelper, $uibModal, ENV, $timeout) {
       var originalName = null;
+
+      var setState = function (state) {
+        $scope.word.state = state;
+        $scope.statusClass = state === 'PUBLISHED' ? 'label-success' :
+          state === 'NEW' ? 'label-warning' :
+          state === 'MODIFIED' ? 'label-info' :
+          state === 'UNPUBLISHED' ? 'label-danger' :
+          state === 'DELETED' ? 'label-inverse' : 'label-default';
+      };
+
+      // The word as loaded or last saved. The form's $dirty can't tell: the form's directives set it on load.
+      var savedWord = null;
+      var hasUnsavedChanges = function () {
+        return savedWord !== null && angular.toJson($scope.word) !== savedWord;
+      };
+
+      // The API takes a published word off the website when an edit is saved; other states don't change.
+      var markSaved = function () {
+        if ($scope.word.state === 'PUBLISHED') setState('MODIFIED');
+        savedWord = angular.toJson($scope.word);
+      };
+
       $scope.showMediaNewBadge = mediaLinksHelper.showNewBadge();
       namesService.prevAndNextNames($stateParams.entry, function (prev, next) {
         $scope.prev = prev;
@@ -231,13 +255,11 @@ angular
       });
       namesService.getName($stateParams.entry, false, function (resp) {
         $scope.word = resp;
-        $scope.statusClass = resp.state === 'PUBLISHED' ? 'label-success' :
-          resp.state === 'NEW' ? 'label-warning' :
-          resp.state === 'MODIFIED' ? 'label-info' :
-          resp.state === 'UNPUBLISHED' ? 'label-danger' :
-          resp.state === 'DELETED' ? 'label-inverse' : 'label-default';
+        setState(resp.state);
         originalName = resp.key;
-        
+        // Uses the saved title, not the form field, which may hold an unsaved change.
+        $scope.websiteUrl = ENV.websiteUrl ? ENV.websiteUrl + "/entries/" + encodeURIComponent(originalName) : null;
+
         // A word must have at least one definition
         if (!resp.definitions.length) {
           $scope.word.definitions.push({
@@ -248,6 +270,11 @@ angular
             grammaticalFeature: null
           });
         }
+
+        // Wait for the form's directives to fill in missing fields, so those don't count as changes.
+        $timeout(function () {
+          savedWord = angular.toJson($scope.word);
+        });
       });
 
       $scope.remove_self_morphology = function () {
@@ -286,22 +313,35 @@ angular
         return submitMissingDefinitionsWithNotify($scope, etymologyService, namesEtymologyWorkflow, toastr)
           .then(function () {
             return namesService.updateName(originalName, $scope.word, function () {
+              markSaved();
               // Publish the word
               return namesService
                 .addNameToIndex(originalName)
                 .success(function () {
-                  $scope.word.state = "PUBLISHED";
+                  setState("PUBLISHED");
                   $scope.word.indexed = true;
                   toastr.info($scope.word.word + " has been published");
                   return $window.history.back();
+                })
+                .error(function () {
+                  toastr.error($scope.word.word + " was saved but could not be published. Please try Publish again.");
                 });
             });
           });
       };
 
       $scope.goto = function (entry) {
-        namesService.updateName(originalName, $scope.word);
+        if (hasUnsavedChanges() && !$window.confirm("Your changes to " + originalName + " are not saved. Leave without saving them?")) return;
         return $state.go("auth.words.edit_entries", { entry: entry });
+      };
+
+      var save = function () {
+        finalizeReviewedDefinitions($scope.word);
+
+        return submitMissingDefinitionsWithNotify($scope, etymologyService, namesEtymologyWorkflow, toastr)
+          .then(function () {
+            return namesService.updateName(originalName, $scope.word, markSaved);
+          });
       };
 
       $scope.submit = function () {
@@ -311,12 +351,21 @@ angular
           return;
         }
 
-        finalizeReviewedDefinitions($scope.word);
+        if ($scope.word.state !== "PUBLISHED") return save();
 
-        return submitMissingDefinitionsWithNotify($scope, etymologyService, namesEtymologyWorkflow, toastr)
-          .then(function () {
-            return namesService.updateName(originalName, $scope.word);
-          });
+        // Saving takes a published word off the website, so ask first.
+        return $uibModal
+          .open({
+            templateUrl: "tmpls/words/partials/savePublishedModal.html",
+            controller: "namesSavePublishedModalCtrl",
+            resolve: {
+              word: function () { return originalName; },
+              canPublish: function () { return !!($scope.isAdmin || $scope.isLexicographer); }
+            }
+          })
+          .result.then(function (choice) {
+            return choice === "publish" ? $scope.publish() : save();
+          }, angular.noop); // Cancel or closing the window: nothing is saved
       };
 
       $scope.delete = function () {
@@ -337,8 +386,7 @@ angular
         return namesService
           .removeNameFromIndex(originalName)
           .success(function () {
-            $scope.word.state = "UNPUBLISHED";
-            $scope.statusClass = "label-danger";
+            setState("UNPUBLISHED");
             toastr.info(originalName + " has been unpublished");
           })
           .error(function () {
@@ -358,6 +406,24 @@ angular
             toastr.success(originalName + " has been removed and sent to an admin for review.");
             return $window.history.back();
           });
+      };
+    }
+  ])
+  .controller("namesSavePublishedModalCtrl", [
+    "$scope",
+    "$uibModalInstance",
+    "word",
+    "canPublish",
+    function ($scope, $uibModalInstance, word, canPublish) {
+      $scope.word = word;
+      $scope.canPublish = canPublish;
+
+      $scope.choose = function (choice) {
+        $uibModalInstance.close(choice);
+      };
+
+      $scope.cancel = function () {
+        $uibModalInstance.dismiss("cancel");
       };
     }
   ])
