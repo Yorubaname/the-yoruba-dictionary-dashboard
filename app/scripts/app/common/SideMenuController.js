@@ -33,6 +33,10 @@ angular.module('CommonModule').controller('SideMenuController', [
             link: 'auth.words.list_entries({status:\'published\'})'
           },
           {
+            title: 'Modified Words',
+            link: 'auth.words.list_entries({status:\'modified\'})'
+          },
+          {
             title: 'Unpublished Words',
             link: 'auth.words.list_entries({status:\'unpublished\'})'
           },
